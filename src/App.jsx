@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Navbar from './components/layout/Navbar';
 import MenuLateral from './components/layout/MenuLateral';
 import LoginModal from './components/auth/LoginModal';
@@ -20,7 +20,7 @@ import PagoCorrectoPage from './pages/PagoCorrectoPage';
 import PagoErrorPage from './pages/PagoErrorPage';
 import { ITEMS_MENU } from './data/catalogo';
 import { useTienda } from './context/TiendaContext';
-import { clienteDeOrden, resumenDeCompra } from './utils/checkout';
+import { resumenDeCompra } from './utils/checkout';
 import { procesarPago } from './utils/pago';
 import {
   empujarHistorial,
@@ -33,8 +33,6 @@ export default function App() {
     carrito,
     sesion,
     crearOrden,
-    productos,
-    actualizarProducto,
     notificar,
   } = useTienda();
   const inicial = estadoActual() ?? { seccion: 'inicio', params: {} };
@@ -45,6 +43,8 @@ export default function App() {
   const [busquedaNavbar, setBusquedaNavbar] = useState({ texto: '', n: 0 });
   const [datosEntrega, setDatosEntrega] = useState(null);
 
+  const solicitudCompra = useRef(null);
+  const procesando = useRef(false);
   const cerrarModal = () => setModal(null);
 
   useEffect(() => {
@@ -121,7 +121,7 @@ export default function App() {
     setModal('pago');
   };
 
-  const alPagoProcesado = (tarjeta) => {
+  const alPagoProcesado = async (tarjeta) => {
     const resultado = procesarPago(tarjeta);
     const resumen = resumenDeCompra({
       items: carrito.items,
@@ -135,33 +135,31 @@ export default function App() {
       return;
     }
 
-    const orden = crearOrden({
-      cliente: clienteDeOrden(sesion.usuario, datosEntrega ?? undefined),
-      items: items.map(({ nombre, precio, cantidad, idProducto }) => ({
-        nombre,
-        precio,
-        cantidad,
-        ...(idProducto && { idProducto }),
+    if (procesando.current) return;
+    const compra = {
+      entrega: datosEntrega,
+      cupon: carrito.cupon,
+      items: items.map(({ nombre, talla, cantidad, idProducto }) => ({
+        nombre, cantidad, idProducto, talla: talla ?? nombre.match(/\\(Talla (.+)\\)$/)?.[1],
       })),
-      descuento: resumen.descuento,
-      envio: resumen.envio,
-    });
-
-    items
-      .filter((item) => item.idProducto)
-      .forEach((item) => {
-        const producto = productos.find((actual) => actual.id === item.idProducto);
-        if (producto) {
-          actualizarProducto(producto.id, {
-            stock: Math.max(producto.stock - item.cantidad, 0),
-          });
-        }
-      });
+    };
+    const contenido = JSON.stringify(compra);
+    if (solicitudCompra.current?.contenido !== contenido) {
+      solicitudCompra.current = { contenido, id: crypto.randomUUID() };
+    }
+    procesando.current = true;
+    let respuesta;
+    try {
+      respuesta = await crearOrden({ ...compra, solicitud: solicitudCompra.current.id });
+    } finally { procesando.current = false; }
+    if (!respuesta.ok) return;
+    const orden = respuesta.registro;
+    solicitudCompra.current = null;
 
     carrito.vaciarCarrito();
     setDatosEntrega(null);
     notificar('¡Pago procesado con éxito! Gracias por tu compra.');
-    irA('pago-correcto', { orden, resumen, items });
+    irA('pago-correcto', { orden, resumen: orden, items: orden.items });
   };
 
   const reintentarPago = () => {
@@ -245,7 +243,7 @@ export default function App() {
           <PagoCorrectoPage
             {...params}
             onIrTienda={() => irA('productos')}
-            onNotificar={() => notificar('Boleta enviada por correo electrónico.')}
+            onNotificar={() => window.print()}
           />
         )}
         {seccion === 'pago-error' && (

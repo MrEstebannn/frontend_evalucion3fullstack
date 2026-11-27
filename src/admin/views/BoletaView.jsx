@@ -18,9 +18,10 @@ export default function BoletaView() {
     );
   }
 
-  const cambiarEstado = (e) => {
-    actualizarOrden(orden.id, { estado: e.target.value });
-    notificar(`Orden #${orden.numero} marcada como ${e.target.value}.`);
+  const cambiarEstado = async (e) => {
+    const estado = e.target.value;
+    if (!(await actualizarOrden(orden.id, { estado })).ok) return;
+    notificar(`Orden #${orden.numero} marcada como ${estado}.`);
   };
 
   return (
@@ -74,6 +75,7 @@ export default function BoletaView() {
             <div className="d-flex justify-content-between"><span>Subtotal</span><span>{formatoCLP(orden.subtotal)}</span></div>
             {orden.descuento > 0 && <div className="d-flex justify-content-between text-success"><span>Descuento</span><span>-{formatoCLP(orden.descuento)}</span></div>}
             <hr className="my-2" />
+            {orden.envio > 0 && <div className="d-flex justify-content-between"><span>Envío</span><span>{formatoCLP(orden.envio)}</span></div>}
             <div className="d-flex justify-content-between fw-bold fs-5"><span>Total</span><span>{formatoCLP(orden.total)}</span></div>
           </div>
         </div>

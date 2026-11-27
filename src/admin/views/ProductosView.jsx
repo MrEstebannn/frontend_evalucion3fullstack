@@ -15,9 +15,9 @@ export default function ProductosView() {
     .filter((p) => categoria === 'Todas' || p.categoria === categoria)
     .filter((p) => !texto || p.nombre.toLowerCase().includes(texto) || p.codigo.toLowerCase().includes(texto));
 
-  const borrar = (p) => {
+  const borrar = async (p) => {
     if (window.confirm(`¿Eliminar el producto "${p.nombre}"?`)) {
-      eliminarProducto(p.id);
+      if (!(await eliminarProducto(p.id)).ok) return;
       notificar('Producto eliminado.');
     }
   };

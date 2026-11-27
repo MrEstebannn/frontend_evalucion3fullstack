@@ -1,6 +1,6 @@
 import ResumenCompra from '../components/pago/ResumenCompra';
 
-export default function PagoCorrectoPage({ orden, resumen, items, onIrTienda, onNotificar }) {
+export default function PagoCorrectoPage({ orden, resumen, items, onIrTienda }) {
   return (
     <div className="container my-5 pt-5">
       <div className="alert alert-success">

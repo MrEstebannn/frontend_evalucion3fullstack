@@ -26,31 +26,29 @@ function FormularioCategoria({ categoria, categorias, onGuardar }) {
 }
 
 export default function CategoriasView() {
-  const { categorias, productos, agregarCategoria, actualizarCategoria, eliminarCategoria, actualizarProducto, notificar } = useTienda();
+  const { categorias, productos, agregarCategoria, actualizarCategoria, eliminarCategoria, notificar } = useTienda();
   const [modal, setModal] = useState(null);
 
   const cantidadProductos = (nombre) => productos.filter((p) => p.categoria === nombre).length;
 
-  const guardar = (datos) => {
+  const guardar = async (datos) => {
     if (modal.categoria) {
-      const anterior = modal.categoria.nombre;
-      actualizarCategoria(modal.categoria.id, datos);
-      if (anterior !== datos.nombre) productos.filter((p) => p.categoria === anterior).forEach((p) => actualizarProducto(p.id, { categoria: datos.nombre }));
+      if (!(await actualizarCategoria(modal.categoria.id, datos)).ok) return;
       notificar('Categoría actualizada.');
     } else {
-      agregarCategoria(datos);
+      if (!(await agregarCategoria(datos)).ok) return;
       notificar('Categoría creada.');
     }
     setModal(null);
   };
 
-  const borrar = (c) => {
+  const borrar = async (c) => {
     if (cantidadProductos(c.nombre) > 0) {
       notificar('No puedes eliminar una categoría que tiene productos asociados.', 'danger');
       return;
     }
     if (window.confirm(`¿Eliminar la categoría "${c.nombre}"?`)) {
-      eliminarCategoria(c.id);
+      if (!(await eliminarCategoria(c.id)).ok) return;
       notificar('Categoría eliminada.');
     }
   };

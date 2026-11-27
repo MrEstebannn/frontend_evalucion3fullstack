@@ -29,7 +29,7 @@ function FormularioProducto({ producto }) {
   );
   const estado = (campo) => ({ error: Boolean(errores[campo]), validado: enviado && !errores[campo] });
 
-  const guardar = (v) => {
+  const guardar = async (v) => {
     const datos = {
       codigo: v.codigo.trim(),
       nombre: v.nombre.trim(),
@@ -38,14 +38,15 @@ function FormularioProducto({ producto }) {
       stock: parseInt(v.stock, 10),
       stockCritico: v.stockCritico !== '' ? parseInt(v.stockCritico, 10) : 0,
       descuento: v.descuento !== '' ? parseInt(v.descuento, 10) : 0,
+      precioOferta: v.descuento && Number(v.descuento) > 0 ? Math.round(Number(v.precio) * (1 - Number(v.descuento) / 100)) : (producto?.descuento ? null : producto?.precioOferta ?? null),
       ...(v.imagen.trim() && { imagen: v.imagen.trim() }),
       ...(v.desc.trim() && { desc: v.desc.trim() }),
     };
     if (editando) {
-      actualizarProducto(producto.id, datos);
+      if (!(await actualizarProducto(producto.id, datos)).ok) return;
       notificar('Producto actualizado correctamente.');
     } else {
-      agregarProducto(datos);
+      if (!(await agregarProducto(datos)).ok) return;
       notificar('Producto guardado correctamente.');
     }
     ir('productos');

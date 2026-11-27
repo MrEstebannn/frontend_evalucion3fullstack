@@ -24,16 +24,16 @@ function FormularioUsuario({ usuario }) {
   const estado = (campo) => ({ error: Boolean(errores[campo]), validado: enviado && !errores[campo] });
   const comunas = REGIONES_Y_COMUNAS.find((r) => r.region === valores.region)?.comunas ?? [];
 
-  const guardar = (v) => {
+  const guardar = async (v) => {
     const datos = {
       run: v.run.replace(/[.\-]/g, ''), nombre: v.nombre.trim(), apellidos: v.apellidos.trim(), correo: v.correo.trim(),
       password: v.password, tipo: v.tipo, region: v.region, comuna: v.comuna, direccion: v.direccion.trim(), fechaNacimiento: v.fechaNacimiento,
     };
     if (editando) {
-      actualizarUsuario(usuario.run, datos);
+      if (!(await actualizarUsuario(usuario.run, datos)).ok) return;
       notificar('Usuario actualizado correctamente.');
     } else {
-      const resultado = registrarUsuario(datos);
+      const resultado = await registrarUsuario(datos);
       if (!resultado.ok) {
         setErrorServidor(resultado.error);
         return;

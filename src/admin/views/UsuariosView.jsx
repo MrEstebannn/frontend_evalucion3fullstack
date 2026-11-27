@@ -18,14 +18,14 @@ export default function UsuariosView() {
     .filter((u) => tipo === 'Todos' || u.tipo === tipo)
     .filter((u) => !texto || `${u.nombre} ${u.apellidos}`.toLowerCase().includes(texto) || u.correo.toLowerCase().includes(texto) || u.run.toLowerCase().includes(texto));
 
-  const borrar = (u) => {
+  const borrar = async (u) => {
     const admins = usuarios.filter((x) => x.tipo === 'Administrador').length;
     if (u.tipo === 'Administrador' && admins === 1) {
       notificar('No puedes eliminar al único administrador.', 'danger');
       return;
     }
     if (window.confirm(`¿Eliminar al usuario ${u.nombre} ${u.apellidos}?`)) {
-      eliminarUsuario(u.run);
+      if (!(await eliminarUsuario(u.run)).ok) return;
       notificar('Usuario eliminado.');
     }
   };

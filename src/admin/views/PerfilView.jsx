@@ -14,8 +14,8 @@ function FormularioPerfil({ admin }) {
   );
   const estado = (campo) => ({ error: Boolean(errores[campo]), validado: enviado && !errores[campo] });
 
-  const guardar = (v) => {
-    actualizarUsuario(admin.run, { nombre: v.nombre.trim(), apellidos: v.apellidos.trim(), correo: v.correo.trim() });
+  const guardar = async (v) => {
+    if (!(await actualizarUsuario(admin.run, { nombre: v.nombre.trim(), apellidos: v.apellidos.trim(), correo: v.correo.trim() })).ok) return;
     notificar('Perfil actualizado.');
   };
 

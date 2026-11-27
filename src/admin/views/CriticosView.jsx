@@ -9,10 +9,10 @@ function FilaCritico({ producto }) {
   const { ir } = useAdminNav();
   const [cantidad, setCantidad] = useState(10);
 
-  const reponer = () => {
+  const reponer = async () => {
     const n = parseInt(cantidad, 10);
     if (!n || n < 1) return;
-    actualizarProducto(producto.id, { stock: producto.stock + n });
+    if (!(await actualizarProducto(producto.id, { stock: producto.stock + n })).ok) return;
     notificar(`Se repusieron ${n} unidades de ${producto.nombre}.`);
   };
 

@@ -16,7 +16,8 @@ const nuevoId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
 export function useCarrito(productos, notificar) {
   const [items, setItems] = useState(leerCarrito);
-  const [descuento, setDescuento] = useState(0);
+  const [cupon, setCupon] = useState('');
+  const descuento = cupon ? DESCUENTO_CUPON : 0;
 
   useEffect(() => {
     try {
@@ -49,7 +50,7 @@ export function useCarrito(productos, notificar) {
       return false;
     }
     const nombreFinal = talla ? `${p.nombre} (Talla ${talla})` : p.nombre;
-    sumarAlCarrito(nombreFinal, { idProducto: p.id, nombre: nombreFinal, precio: precioFinal(p) });
+    sumarAlCarrito(nombreFinal, { idProducto: p.id, talla, nombre: nombreFinal, precio: precioFinal(p) });
     notificar('Producto agregado al carrito.', 'success');
     return true;
   };
@@ -93,17 +94,17 @@ export function useCarrito(productos, notificar) {
 
   const aplicarCupon = (codigo) => {
     const valido = CUPONES_VALIDOS.includes(codigo.trim().toUpperCase());
-    setDescuento(valido ? DESCUENTO_CUPON : 0);
+    setCupon(valido ? codigo.trim().toUpperCase() : '');
     return valido;
   };
 
   const vaciarCarrito = () => {
     setItems([]);
-    setDescuento(0);
+    setCupon('');
   };
 
   return {
-    items, cantidadTotal, subtotal, descuento, total,
+    items, cantidadTotal, subtotal, descuento, total, cupon,
     agregarProducto, agregarClase, cambiarCantidad, eliminarItem, aplicarCupon, vaciarCarrito,
   };
 }
