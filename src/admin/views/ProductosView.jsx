@@ -6,7 +6,7 @@ import PageHeader from '../components/PageHeader';
 
 export default function ProductosView() {
   const { productos, categorias, eliminarProducto, notificar } = useTienda();
-  const { ir } = useAdminNav();
+  const { ir, vendedor } = useAdminNav();
   const [busqueda, setBusqueda] = useState('');
   const [categoria, setCategoria] = useState('Todas');
 
@@ -25,7 +25,7 @@ export default function ProductosView() {
   return (
     <>
       <PageHeader titulo="Productos" subtitulo={`${productos.length} productos en el catálogo.`}>
-        <button type="button" className="btn btn-primary" onClick={() => ir('producto-form')}><i className="bi bi-plus-lg me-2" />Nuevo producto</button>
+        {!vendedor && <button type="button" className="btn btn-primary" onClick={() => ir('producto-form')}><i className="bi bi-plus-lg me-2" />Nuevo producto</button>}
       </PageHeader>
 
       <div className="card admin-card">
@@ -69,8 +69,9 @@ export default function ProductosView() {
                       </td>
                       <td>{p.stock} {critico && <span className="badge text-bg-danger ms-1">Crítico</span>}</td>
                       <td className="text-end text-nowrap">
-                        <button type="button" className="btn btn-sm btn-outline-primary me-1" onClick={() => ir('producto-form', { id: p.id })}><i className="bi bi-pencil" /> Editar</button>
-                        <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => borrar(p)}><i className="bi bi-trash" /> Eliminar</button>
+                        <button type="button" className="btn btn-sm btn-outline-secondary me-1" onClick={() => ir('producto-detalle', { id: p.id })}>Ver detalle</button>
+                        {!vendedor && <><button type="button" className="btn btn-sm btn-outline-primary me-1" onClick={() => ir('producto-form', { id: p.id })}><i className="bi bi-pencil" /> Editar</button>
+                        <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => borrar(p)}><i className="bi bi-trash" /> Eliminar</button></>}
                       </td>
                     </tr>
                   );

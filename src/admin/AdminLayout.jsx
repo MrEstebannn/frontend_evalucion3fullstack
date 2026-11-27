@@ -4,6 +4,7 @@ import { useTienda } from '../context/TiendaContext';
 import { empujarHistorial, estadoActual, reemplazarHistorial } from '../utils/historial';
 import Sidebar from './components/Sidebar';
 import Topbar from './components/Topbar';
+import ProductoConsulta from './views/ProductoConsulta';
 import DashboardView from './views/DashboardView';
 import OrdenesView from './views/OrdenesView';
 import BoletaView from './views/BoletaView';
@@ -19,6 +20,7 @@ import ReportesView from './views/ReportesView';
 import PerfilView from './views/PerfilView';
 
 const VISTAS = {
+  'producto-detalle': { Componente: ProductoConsulta, migas: ['Productos', 'Detalle'] },
   dashboard: { Componente: DashboardView, migas: ['Dashboard'] },
   ordenes: { Componente: OrdenesView, migas: ['Órdenes / Boletas'] },
   boleta: { Componente: BoletaView, migas: ['Órdenes / Boletas', 'Boleta'] },
@@ -34,9 +36,13 @@ const VISTAS = {
   perfil: { Componente: PerfilView, migas: ['Perfil'] },
 };
 
-export default function AdminLayout({ runSesion, onSalirATienda = () => {}, onCerrarSesion = () => {} }) {
+export default function AdminLayout({ usuario, onSalirATienda = () => {}, onCerrarSesion = () => {} }) {
   const { usuarios } = useTienda();
-  const [ruta, setRuta] = useState(() => estadoActual()?.ruta ?? { vista: 'dashboard' });
+  const vendedor = usuario.tipo === 'Vendedor';
+  const inicio = vendedor ? 'productos' : 'dashboard';
+  const permitida = vista => !vendedor || ['productos', 'producto-detalle', 'ordenes', 'boleta'].includes(vista);
+  const [solicitada, setRuta] = useState(() => estadoActual()?.ruta ?? { vista: inicio });
+  const ruta = permitida(solicitada.vista) ? solicitada : { vista: inicio };
   const [menuAbierto, setMenuAbierto] = useState(false);
 
   useEffect(() => {
@@ -48,7 +54,7 @@ export default function AdminLayout({ runSesion, onSalirATienda = () => {}, onCe
     reemplazarHistorial({ seccion: 'admin', ruta });
     const alVolver = (e) => {
       if (e.state?.seccion === 'admin') {
-        setRuta(e.state.ruta ?? { vista: 'dashboard' });
+        setRuta(e.state.ruta ?? { vista: inicio });
         setMenuAbierto(false);
       }
     };
@@ -57,6 +63,7 @@ export default function AdminLayout({ runSesion, onSalirATienda = () => {}, onCe
   }, []);
 
   const ir = (vista, params = {}) => {
+    if (!permitida(vista)) return;
     const nueva = { vista, ...params };
     if (JSON.stringify(nueva) !== JSON.stringify(ruta)) {
       empujarHistorial({ seccion: 'admin', ruta: nueva });
@@ -66,12 +73,12 @@ export default function AdminLayout({ runSesion, onSalirATienda = () => {}, onCe
     window.scrollTo({ top: 0 });
   };
 
-  const admin = usuarios.find((u) => u.run === runSesion) ?? usuarios.find((u) => u.tipo === 'Administrador');
+  const admin = usuarios.find(u => u.run === usuario.run) ?? usuario;
   const { Componente, migas } = VISTAS[ruta.vista] ?? VISTAS.dashboard;
 
   return (
-    <AdminNavContext.Provider value={{ ruta, ir, admin }}>
-      <Sidebar ruta={ruta} ir={ir} abierto={menuAbierto} onCerrar={() => setMenuAbierto(false)} onSalirATienda={onSalirATienda} onCerrarSesion={onCerrarSesion} />
+    <AdminNavContext.Provider value={{ ruta, ir, admin, vendedor }}>
+      <Sidebar vendedor={vendedor} ruta={ruta} ir={ir} abierto={menuAbierto} onCerrar={() => setMenuAbierto(false)} onSalirATienda={onSalirATienda} onCerrarSesion={onCerrarSesion} />
       <div className="admin-main">
         <Topbar migas={migas} admin={admin} ir={ir} onMenu={() => setMenuAbierto(true)} onSalirATienda={onSalirATienda} onCerrarSesion={onCerrarSesion} />
         <main className="px-3 px-lg-4 pb-5">

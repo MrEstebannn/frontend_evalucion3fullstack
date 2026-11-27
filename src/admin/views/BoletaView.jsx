@@ -7,7 +7,7 @@ import EstadoBadge from '../components/EstadoBadge';
 
 export default function BoletaView() {
   const { ordenes, actualizarOrden, notificar } = useTienda();
-  const { ruta, ir } = useAdminNav();
+  const { ruta, ir, vendedor } = useAdminNav();
   const orden = ordenes.find((o) => o.id === ruta.id);
 
   if (!orden) {
@@ -39,12 +39,12 @@ export default function BoletaView() {
             </div>
             <div className="text-end">
               <EstadoBadge estado={orden.estado} />
-              <div className="no-print mt-2">
+              {!vendedor && <div className="no-print mt-2">
                 <label htmlFor="estadoOrden" className="form-label small text-muted mb-1">Cambiar estado</label>
                 <select id="estadoOrden" className="form-select form-select-sm" value={orden.estado} onChange={cambiarEstado}>
                   {['Pagada', 'Pendiente', 'Cancelada'].map((e) => <option key={e}>{e}</option>)}
                 </select>
-              </div>
+              </div>}
             </div>
           </div>
 

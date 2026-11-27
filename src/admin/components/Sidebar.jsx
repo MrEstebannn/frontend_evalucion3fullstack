@@ -20,10 +20,14 @@ const MENU = [
   { vista: 'perfil', icono: 'person-circle', etiqueta: 'Perfil' },
 ];
 
-export default function Sidebar({ ruta, ir, abierto, onSalirATienda, onCerrarSesion, onCerrar }) {
+export default function Sidebar({ vendedor, ruta, ir, abierto, onSalirATienda, onCerrarSesion, onCerrar }) {
   const [grupoAbierto, setGrupoAbierto] = useState(true);
   const estaActivo = (item) => (item.activas ?? [item.vista]).includes(ruta.vista);
 
+  const items = vendedor ? [
+    { vista: 'productos', icono: 'box-seam', etiqueta: 'Productos', activas: ['productos', 'producto-detalle'] },
+    MENU[1],
+  ] : MENU;
   return (
     <>
       {abierto && <div className="admin-overlay d-lg-none" onClick={onCerrar} />}
@@ -32,12 +36,12 @@ export default function Sidebar({ ruta, ir, abierto, onSalirATienda, onCerrarSes
           <img src="/img/logo-pagina.png" alt="Hype Academic" width="40" height="40" className="rounded-3 bg-white p-1" />
           <div className="lh-1">
             <div className="fw-bold text-white">HYPE ACADEMIC</div>
-            <small className="text-white-50">Panel de administración</small>
+            <small className="text-white-50">{vendedor ? 'Panel de vendedor' : 'Panel de administración'}</small>
           </div>
         </div>
 
         <nav className="d-grid gap-1 flex-grow-1 align-content-start overflow-auto">
-          {MENU.map((item) =>
+          {items.map((item) =>
             item.hijos ? (
               <div key={item.etiqueta}>
                 <button type="button" className={`admin-link ${estaActivo(item) ? 'activo' : ''}`} onClick={() => setGrupoAbierto(!grupoAbierto)}>
@@ -68,9 +72,9 @@ export default function Sidebar({ ruta, ir, abierto, onSalirATienda, onCerrarSes
         </nav>
 
         <div className="d-grid gap-2 pt-3 border-top border-secondary-subtle border-opacity-25">
-          <button type="button" className="btn btn-light fw-semibold" onClick={onSalirATienda}>
+          {!vendedor && <button type="button" className="btn btn-light fw-semibold" onClick={onSalirATienda}>
             <i className="bi bi-shop me-2" />Ver tienda
-          </button>
+          </button>}
           <button type="button" className="btn btn-outline-danger fw-semibold" onClick={onCerrarSesion}>
             <i className="bi bi-box-arrow-left me-2" />Cerrar sesión
           </button>

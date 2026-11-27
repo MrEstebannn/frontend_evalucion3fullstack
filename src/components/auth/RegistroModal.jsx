@@ -3,7 +3,7 @@ import Modal from '../common/Modal';
 import Campo from '../common/Campo';
 import { useFormulario } from '../../hooks/useFormulario';
 import { validarRegistro } from '../../utils/validaciones';
-import { REGIONES_Y_COMUNAS, TIPOS_USUARIO } from '../../data/catalogo';
+import { REGIONES_Y_COMUNAS } from '../../data/catalogo';
 
 const INICIAL = {
   run: '', nombre: '', apellidos: '', correo: '', password: '', passwordConfirm: '',
@@ -19,14 +19,13 @@ function FormularioRegistro({ onRegistrar }) {
 
   const cambiarRegion = (e) => cambiar({ region: e.target.value, comuna: '' });
 
-  const alExito = (v) => {
-    const resultado = onRegistrar({
+  const alExito = async (v) => {
+    const resultado = await onRegistrar({
       run: v.run.replace(/[.\-]/g, ''),
       nombre: v.nombre.trim(),
       apellidos: v.apellidos.trim(),
       correo: v.correo.trim(),
       password: v.password,
-      tipo: v.tipo,
       region: v.region,
       comuna: v.comuna,
       direccion: v.direccion.trim(),
@@ -53,9 +52,6 @@ function FormularioRegistro({ onRegistrar }) {
           value={valores.passwordConfirm} onChange={onChange} feedback="Las contraseñas no coinciden." {...estado('passwordConfirm')} />
         <Campo claseContenedor="col-md-6" id="regFecha" name="fechaNacimiento" type="date" label="Fecha de Nacimiento (Opcional)"
           value={valores.fechaNacimiento} onChange={onChange} />
-        <Campo claseContenedor="col-md-6" id="regTipo" name="tipo" as="select" label="Tipo de Usuario" value={valores.tipo} onChange={onChange}>
-          {TIPOS_USUARIO.map((t) => <option key={t} value={t}>{t}</option>)}
-        </Campo>
         <Campo claseContenedor="col-md-6" id="regRegion" name="region" as="select" label="Región" value={valores.region} onChange={cambiarRegion}
           feedback="Selecciona una región." {...estado('region')}>
           <option value="">Seleccione una región</option>

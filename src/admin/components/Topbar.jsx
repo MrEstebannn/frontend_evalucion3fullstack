@@ -13,7 +13,7 @@ export default function Topbar({ migas, admin, ir, onMenu, onSalirATienda, onCer
 
       <nav aria-label="breadcrumb" className="flex-grow-1">
         <ol className="breadcrumb mb-0">
-          <li className="breadcrumb-item text-muted">Admin</li>
+          <li className="breadcrumb-item text-muted">{admin?.tipo}</li>
           {migas.map((m, i) => (
             <li key={m} className={`breadcrumb-item ${i === migas.length - 1 ? 'active fw-semibold' : ''}`}>{m}</li>
           ))}
@@ -28,8 +28,8 @@ export default function Topbar({ migas, admin, ir, onMenu, onSalirATienda, onCer
         </button>
         {menu && (
           <ul className="dropdown-menu dropdown-menu-end show mt-2 shadow border-0 rounded-3">
-            <li><button type="button" className="dropdown-item" onClick={() => { ir('perfil'); setMenu(false); }}><i className="bi bi-person me-2" />Mi perfil</button></li>
-            <li><button type="button" className="dropdown-item" onClick={onSalirATienda}><i className="bi bi-shop me-2" />Ver tienda</button></li>
+            {admin?.tipo !== 'Vendedor' && <li><button type="button" className="dropdown-item" onClick={() => { ir('perfil'); setMenu(false); }}><i className="bi bi-person me-2" />Mi perfil</button></li>}
+            {admin?.tipo !== 'Vendedor' && <li><button type="button" className="dropdown-item" onClick={onSalirATienda}><i className="bi bi-shop me-2" />Ver tienda</button></li>}
             <li><hr className="dropdown-divider" /></li>
             <li><button type="button" className="dropdown-item text-danger" onClick={onCerrarSesion}><i className="bi bi-box-arrow-left me-2" />Cerrar sesión</button></li>
           </ul>

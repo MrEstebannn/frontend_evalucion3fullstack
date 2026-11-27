@@ -20,7 +20,6 @@ import PagoCorrectoPage from './pages/PagoCorrectoPage';
 import PagoErrorPage from './pages/PagoErrorPage';
 import { ITEMS_MENU } from './data/catalogo';
 import { useTienda } from './context/TiendaContext';
-import { useSesionCliente } from './hooks/useSesionCliente';
 import { clienteDeOrden, resumenDeCompra } from './utils/checkout';
 import { procesarPago } from './utils/pago';
 import {
@@ -32,7 +31,7 @@ import {
 export default function App() {
   const {
     carrito,
-    registrarUsuario,
+    sesion,
     crearOrden,
     productos,
     actualizarProducto,
@@ -44,7 +43,6 @@ export default function App() {
   const [modal, setModal] = useState(null);
   const [menuAbierto, setMenuAbierto] = useState(false);
   const [busquedaNavbar, setBusquedaNavbar] = useState({ texto: '', n: 0 });
-  const sesion = useSesionCliente();
   const [datosEntrega, setDatosEntrega] = useState(null);
 
   const cerrarModal = () => setModal(null);
@@ -90,28 +88,31 @@ export default function App() {
     item.tipo === 'ancla' ? irAAncla(item.destino) : irA(item.destino)
   );
 
-  const alLoginExitoso = (credenciales) => {
-    const resultado = sesion.iniciarSesion(credenciales);
-    if (resultado.ok) {
-      notificar('¡Bienvenido/a, ' + resultado.usuario.nombre + '!');
-      cerrarModal();
-    }
-    return resultado;
+  const alLoginExitoso = async credenciales => {
+    try {
+      const usuario = await sesion.iniciarSesion(credenciales);
+      notificar('¡Bienvenido/a, ' + usuario.nombre + '!');
+      if (usuario.tipo === 'Vendedor') irA('admin');
+      else cerrarModal();
+      return { ok: true, usuario };
+    } catch (error) { return { ok: false, error: error.message }; }
   };
 
-  const cerrarSesionCliente = () => {
-    sesion.cerrarSesion();
-    notificar('Sesión cerrada.', 'secondary');
+  const cerrarSesionCliente = async () => {
+    try {
+      await sesion.cerrarSesion();
+      irA('inicio');
+      notificar('Sesión cerrada.', 'secondary');
+    } catch (error) { notificar(error.message, 'danger'); }
   };
 
-  const alRegistrar = (datosUsuario) => {
-    const resultado = registrarUsuario(datosUsuario);
-    if (resultado.ok) {
-      sesion.abrirSesion(datosUsuario.run);
+  const alRegistrar = async datos => {
+    try {
+      await sesion.registrar(datos);
       notificar('Usuario registrado exitosamente.');
       cerrarModal();
-    }
-    return resultado;
+      return { ok: true };
+    } catch (error) { return { ok: false, error: error.message }; }
   };
 
   const iniciarCheckout = () => irA('checkout');
@@ -168,8 +169,8 @@ export default function App() {
     setModal('pago');
   };
 
-  if (seccion === 'admin') {
-    return <AdminPage onSalirATienda={() => irA('inicio')} />;
+  if (sesion.usuario?.tipo === 'Vendedor' || (seccion === 'admin' && sesion.usuario?.tipo === 'Administrador')) {
+    return <AdminPage onSalirATienda={() => irA('inicio')} onCerrarSesion={cerrarSesionCliente} />;
   }
 
   return (
@@ -187,13 +188,13 @@ export default function App() {
       />
       <MenuLateral
         abierto={menuAbierto}
-        items={ITEMS_MENU}
+        items={ITEMS_MENU.filter(item => item.destino !== 'admin' || sesion.usuario?.tipo === 'Administrador')}
         onCerrar={() => setMenuAbierto(false)}
         onSeleccionar={seleccionarItemMenu}
       />
 
       <main>
-        {seccion === 'inicio' && (
+        {(seccion === 'inicio' || seccion === 'admin') && (
           <InicioPage
             onIrATienda={() => irA('productos')}
             onAbrirCarrito={() => setModal('carrito')}

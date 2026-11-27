@@ -15,7 +15,7 @@ function FormularioUsuario({ usuario }) {
 
   const { valores, errores, enviado, onChange, cambiar, enviar } = useFormulario(
     {
-      run: usuario?.run ?? '', nombre: usuario?.nombre ?? '', apellidos: usuario?.apellidos ?? '', correo: usuario?.correo ?? '',
+      password: '', run: usuario?.run ?? '', nombre: usuario?.nombre ?? '', apellidos: usuario?.apellidos ?? '', correo: usuario?.correo ?? '',
       tipo: usuario?.tipo ?? 'Cliente', region: usuario?.region ?? '', comuna: usuario?.comuna ?? '',
       direccion: usuario?.direccion ?? '', fechaNacimiento: usuario?.fechaNacimiento ?? '',
     },
@@ -27,7 +27,7 @@ function FormularioUsuario({ usuario }) {
   const guardar = (v) => {
     const datos = {
       run: v.run.replace(/[.\-]/g, ''), nombre: v.nombre.trim(), apellidos: v.apellidos.trim(), correo: v.correo.trim(),
-      tipo: v.tipo, region: v.region, comuna: v.comuna, direccion: v.direccion.trim(), fechaNacimiento: v.fechaNacimiento,
+      password: v.password, tipo: v.tipo, region: v.region, comuna: v.comuna, direccion: v.direccion.trim(), fechaNacimiento: v.fechaNacimiento,
     };
     if (editando) {
       actualizarUsuario(usuario.run, datos);
@@ -60,6 +60,7 @@ function FormularioUsuario({ usuario }) {
         <div className="col-md-6">
           <Campo id="usrCorreo" name="correo" type="email" label="Correo electrónico" maxLength={100} value={valores.correo} onChange={onChange} feedback="Correo válido requerido (@gmail, @hotmail, @yahoo, @duocuc)." {...estado('correo')} />
         </div>
+        {!editando && <div className="col-md-6"><Campo id="usrClave" name="password" label="Contraseña inicial" type="password" value={valores.password} onChange={onChange} /></div>}
         <div className="col-md-3">
           <Campo id="usrTipo" name="tipo" as="select" label="Tipo de usuario" value={valores.tipo} onChange={onChange}>
             {TIPOS_USUARIO.map((t) => <option key={t}>{t}</option>)}
