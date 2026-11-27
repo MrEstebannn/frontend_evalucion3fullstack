@@ -47,7 +47,7 @@ module.exports = (config) => {
       plugins: [new webpack.ProvidePlugin({ process: 'process/browser.js' })],
     },
 
-    reporters: conCobertura ? ['progress', 'kjhtml', 'coverage'] : ['progress', 'kjhtml'],
+    reporters: conCobertura ? ['progress', 'coverage'] : ['progress'],
     coverageReporter: {
       dir: 'coverage',
       reporters: [{ type: 'html', subdir: 'html' }, { type: 'text-summary' }, { type: 'lcovonly', subdir: '.' }],

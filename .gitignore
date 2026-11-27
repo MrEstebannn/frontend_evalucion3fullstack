@@ -6,3 +6,6 @@ coverage
 pnpm-workspace.yaml
 work-permission-check.tmp
 .vscode/
+test-results/
+playwright-report/
+.env

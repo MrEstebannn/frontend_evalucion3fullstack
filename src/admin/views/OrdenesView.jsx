@@ -8,7 +8,7 @@ import EstadoBadge from '../components/EstadoBadge';
 
 export default function OrdenesView() {
   const { ordenes } = useTienda();
-  const { ir } = useAdminNav();
+  const { ir, vendedor } = useAdminNav();
   const [busqueda, setBusqueda] = useState('');
   const [estado, setEstado] = useState('Todas');
 
@@ -27,7 +27,7 @@ export default function OrdenesView() {
   return (
     <>
       <PageHeader titulo="Órdenes / Boletas" subtitulo="Revisa las compras realizadas y abre su boleta.">
-        <button type="button" className="btn btn-outline-secondary" onClick={exportar}><i className="bi bi-download me-2" />Exportar CSV</button>
+        {!vendedor && <button type="button" className="btn btn-outline-secondary" onClick={exportar}><i aria-hidden="true" className="bi bi-download me-2" />Exportar CSV</button>}
       </PageHeader>
 
       <div className="card admin-card">
@@ -35,7 +35,7 @@ export default function OrdenesView() {
           <div className="row g-2 mb-3">
             <div className="col-md-8">
               <div className="input-group">
-                <span className="input-group-text bg-white"><i className="bi bi-search" /></span>
+                <span className="input-group-text bg-white"><i aria-hidden="true" className="bi bi-search" /></span>
                 <input type="search" className="form-control" placeholder="Buscar por N° de orden, cliente o correo" aria-label="Buscar órdenes" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
               </div>
             </div>
@@ -62,7 +62,7 @@ export default function OrdenesView() {
                     <td><EstadoBadge estado={o.estado} /></td>
                     <td className="text-end">
                       <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => ir('boleta', { id: o.id })}>
-                        <i className="bi bi-file-earmark-text me-1" />Ver boleta
+                        <i aria-hidden="true" className="bi bi-file-earmark-text me-1" />Ver boleta
                       </button>
                     </td>
                   </tr>

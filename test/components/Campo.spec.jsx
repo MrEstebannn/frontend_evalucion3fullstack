@@ -1,7 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import Campo from '../../src/components/common/Campo';
 
-// Pruebas de RENDERIZADO CONDICIONAL y PROPS del campo reutilizable.
 describe('components/common/Campo', () => {
   it('renderiza la etiqueta asociada al input', () => {
     render(<Campo id="nombre" name="nombre" label="Nombre" value="" onChange={() => {}} />);

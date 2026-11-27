@@ -28,7 +28,7 @@ export default function BoletaView() {
     <>
       <PageHeader titulo={`Boleta #${orden.numero}`} subtitulo={`Emitida el ${formatoFecha(orden.fecha)}`}>
         <button type="button" className="btn btn-outline-secondary" onClick={() => ir('ordenes')}><i className="bi bi-arrow-left me-2" />Volver</button>
-        <button type="button" className="btn btn-primary" onClick={() => window.print()}><i className="bi bi-printer me-2" />Imprimir</button>
+        {!vendedor && <button type="button" className="btn btn-primary" onClick={() => window.print()}><i className="bi bi-printer me-2" />Imprimir</button>}
       </PageHeader>
 
       <div className="card admin-card" style={{ maxWidth: 820 }}>

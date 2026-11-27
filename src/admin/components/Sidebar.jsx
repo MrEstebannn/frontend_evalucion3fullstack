@@ -45,9 +45,9 @@ export default function Sidebar({ vendedor, ruta, ir, abierto, onSalirATienda, o
             item.hijos ? (
               <div key={item.etiqueta}>
                 <button type="button" className={`admin-link ${estaActivo(item) ? 'activo' : ''}`} onClick={() => setGrupoAbierto(!grupoAbierto)}>
-                  <i className={`bi bi-${item.icono}`} />
+                  <i aria-hidden="true" className={`bi bi-${item.icono}`} />
                   <span className="flex-grow-1">{item.etiqueta}</span>
-                  <i className={`bi bi-chevron-${grupoAbierto ? 'up' : 'down'} small`} />
+                  <i aria-hidden="true" className={`bi bi-chevron-${grupoAbierto ? 'up' : 'down'} small`} />
                 </button>
                 {grupoAbierto && (
                   <div className="mt-1">
@@ -64,7 +64,7 @@ export default function Sidebar({ vendedor, ruta, ir, abierto, onSalirATienda, o
               </div>
             ) : (
               <button key={item.vista} type="button" className={`admin-link ${estaActivo(item) ? 'activo' : ''}`} onClick={() => ir(item.vista)}>
-                <i className={`bi bi-${item.icono}`} />
+                <i aria-hidden="true" className={`bi bi-${item.icono}`} />
                 {item.etiqueta}
               </button>
             )
@@ -73,10 +73,10 @@ export default function Sidebar({ vendedor, ruta, ir, abierto, onSalirATienda, o
 
         <div className="d-grid gap-2 pt-3 border-top border-secondary-subtle border-opacity-25">
           {!vendedor && <button type="button" className="btn btn-light fw-semibold" onClick={onSalirATienda}>
-            <i className="bi bi-shop me-2" />Ver tienda
+            <i aria-hidden="true" className="bi bi-shop me-2" />Ver tienda
           </button>}
           <button type="button" className="btn btn-outline-danger fw-semibold" onClick={onCerrarSesion}>
-            <i className="bi bi-box-arrow-left me-2" />Cerrar sesión
+            <i aria-hidden="true" className="bi bi-box-arrow-left me-2" />Cerrar sesión
           </button>
         </div>
       </aside>

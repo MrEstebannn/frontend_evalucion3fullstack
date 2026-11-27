@@ -34,8 +34,8 @@ describe('utils/validaciones', () => {
     it('marca solo los campos inválidos', () => {
       expect(validarLogin({ correo: 'x@otro.com', password: 'abc' })).toEqual({ correo: true, password: true });
     });
-    it('rechaza contraseñas de más de 10 caracteres', () => {
-      expect(validarLogin({ correo: 'maria@hotmail.com', password: 'a'.repeat(11) })).toEqual({ password: true });
+    it('rechaza contraseñas de más de 72 caracteres', () => {
+      expect(validarLogin({ correo: 'maria@hotmail.com', password: 'a'.repeat(73) })).toEqual({ password: true });
     });
   });
 

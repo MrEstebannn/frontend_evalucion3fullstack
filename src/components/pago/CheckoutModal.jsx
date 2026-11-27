@@ -8,7 +8,7 @@ import { formatoCLP } from '../../utils/formato';
 
 function FormularioCheckout({ usuario, onContinuar }) {
   const { carrito } = useTienda();
-  // Si hay sesión iniciada, el formulario parte con los datos del usuario ya escritos.
+
   const { valores, errores, enviado, onChange, cambiar, enviar } = useFormulario(datosIniciales(usuario), validarCheckout);
   const estado = (campo) => ({ error: Boolean(errores[campo]), validado: enviado && !errores[campo] });
   const comunas = REGIONES_Y_COMUNAS.find((r) => r.region === valores.region)?.comunas ?? [];

@@ -13,7 +13,7 @@ export default function MenuLateral({ abierto, items, onCerrar, onSeleccionar })
             {items.map((item) => (
               <li className="nav-item" key={item.etiqueta}>
                 <button type="button" className="nav-link btn btn-link text-start" onClick={() => onSeleccionar(item)}>
-                  <h4>➡️{item.etiqueta}</h4>
+                  <h4><span aria-hidden="true">➡️</span>{item.etiqueta}</h4>
                 </button>
               </li>
             ))}

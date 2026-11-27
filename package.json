@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "karma start karma.conf.cjs --single-run --browsers ChromeHeadlessSinSandbox",
     "test:watch": "karma start karma.conf.cjs",
-    "test:coverage": "karma start karma.conf.cjs --single-run --coverage --browsers ChromeHeadlessSinSandbox"
+    "test:coverage": "karma start karma.conf.cjs --single-run --coverage --browsers ChromeHeadlessSinSandbox",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "bootstrap": "^5.3.3",
@@ -21,6 +22,7 @@
     "@babel/core": "^7.25.2",
     "@babel/preset-env": "^7.25.4",
     "@babel/preset-react": "^7.24.7",
+    "@playwright/test": "^1.65.1",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/react": "^16.0.1",
     "@vitejs/plugin-react": "^4.3.1",

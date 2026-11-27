@@ -11,7 +11,6 @@ describe('pages/ContactoPage', () => {
     escribir('Comentario', 'Quiero información de las clases.');
   };
 
-  // Renderizado
   it('muestra el formulario con sus tres campos y el botón de envío', () => {
     render(<ContactoPage />);
     expect(screen.getByRole('heading', { name: 'Formulario de Contacto' })).not.toBeNull();
@@ -26,7 +25,6 @@ describe('pages/ContactoPage', () => {
     expect(screen.queryByText(/Mensaje enviado con éxito/)).toBeNull();
   });
 
-  // Estado
   it('los campos reflejan lo que escribe el usuario', () => {
     render(<ContactoPage />);
     escribir('Nombre Completo', 'Luis');
@@ -52,7 +50,6 @@ describe('pages/ContactoPage', () => {
     expect(screen.queryByText(/Mensaje enviado con éxito/)).toBeNull();
   });
 
-  // Evento de envío correcto
   it('con datos válidos muestra el mensaje de éxito y limpia el formulario', () => {
     render(<ContactoPage />);
     llenarValido();

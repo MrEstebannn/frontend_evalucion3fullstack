@@ -243,7 +243,6 @@ export default function App() {
           <PagoCorrectoPage
             {...params}
             onIrTienda={() => irA('productos')}
-            onNotificar={() => window.print()}
           />
         )}
         {seccion === 'pago-error' && (

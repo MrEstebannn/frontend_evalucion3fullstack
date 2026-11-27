@@ -50,13 +50,13 @@ export function TiendaProvider({ children }) {
     return () => { version.current++; };
   }, [iniciado, cargar]);
 
-  async function guardar(ruta, metodo, cuerpo) {
+  async function guardar(ruta, metodo, cuerpo, avisar = true) {
     try {
       const registro = await api(ruta, metodo, cuerpo);
       await cargar();
       return { ok: true, registro };
     } catch (e) {
-      notificar(e.message, 'danger');
+      if (avisar) notificar(e.message, 'danger');
       return { ok: false, error: e.message };
     }
   }
@@ -68,7 +68,7 @@ export function TiendaProvider({ children }) {
     agregarCategoria: c => guardar('categorias', 'POST', c),
     actualizarCategoria: (id, c) => guardar('categorias/' + id, 'PUT', c),
     eliminarCategoria: id => guardar('categorias/' + id, 'DELETE'),
-    registrarUsuario: u => guardar('usuarios', 'POST', u),
+    registrarUsuario: u => guardar('usuarios', 'POST', u, false),
     actualizarUsuario: (run, u) => guardar('usuarios/' + run, 'PUT', { ...datos.usuarios.find(x => x.run === run), ...u }),
     eliminarUsuario: run => guardar('usuarios/' + run, 'DELETE'),
     crearOrden: o => guardar('ordenes', 'POST', o),
